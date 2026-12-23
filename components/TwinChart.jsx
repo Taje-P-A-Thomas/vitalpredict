@@ -1,6 +1,8 @@
 'use client';
 // History dots, a smoothed line, and a dashed forecast with its uncertainty band.
 import { ewma } from '@/lib/twin';
+import { fix, F } from '@pillar/core/fmt';
+import { axisTicks } from '@pillar/core/charts';
 export default function TwinChart({ rows, k, metric, fc, days = 60, color, h = 240, spark = false, base }) {
   const end = rows.length ? Date.parse(rows[rows.length - 1].day) : Date.now();
   const start = end - (days - 1) * 864e5;
@@ -14,10 +16,12 @@ export default function TwinChart({ rows, k, metric, fc, days = 60, color, h = 2
   const span = (end - start) / 864e5 + (fut.length || 0);
   const X = (t) => P.l + ((t - start) / 864e5 / Math.max(1, span)) * (W - P.l - P.r);
   const Y = (v) => P.t + (H - P.t - P.b) * (1 - (v - y0) / (y1 - y0));
-  const fmt = (v) => (metric.key === 'steps' ? Math.round(v).toLocaleString() : v.toFixed(metric.d));
+  const fmt = (v) => (metric.key === 'steps' ? F.n(v) : fix(v, metric.d));
+  // Axis on even, nice steps (1/2/5 x 10^n) that cover the padded range.
+  const ax = spark ? null : axisTicks(y0, y1, fmt, { zero: false }); if (ax) { y0 = ax.y0; y1 = ax.y1; }
   let g = '';
   if (!spark) {
-    for (let i = 0; i <= 4; i++) { const v = y0 + ((y1 - y0) * i) / 4; g += `<line class="gl" x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+    for (const v of ax.ticks) { g += `<line class="gl" x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
     const ticks = 6; for (let i = 0; i <= ticks; i++) { const t = start + (span * 864e5 * i) / ticks; g += `<text class="ax" x="${X(t)}" y="${H - 8}" text-anchor="middle">${new Date(t).toISOString().slice(5, 10)}</text>`; }
     if (base?.mean != null) g += `<line x1="${P.l}" x2="${X(end)}" y1="${Y(base.mean)}" y2="${Y(base.mean)}" stroke="#94a3b8" stroke-dasharray="3 4"/><text class="ax" x="${P.l + 4}" y="${Y(base.mean) - 4}">28-day avg</text>`;
   }

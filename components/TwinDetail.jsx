@@ -3,14 +3,16 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PageHead, Card, Kpi, Tabs, Range, Modal } from '@pillar/core/ui';
-import { api, F } from '@pillar/core/fmt';
+import { api, F, fix } from '@pillar/core/fmt';
 import { METRICS, MK, baseline, readiness, band, flags, forecast, trend } from '@/lib/twin';
 import TwinChart from './TwinChart';
 import TwinForm from './TwinForm';
 
 const today = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
 const blankReading = () => ({ day: today(), rhr: '', hrv: '', sleep: '', steps: '', weight: '', stress: '', note: '' });
-const fmtM = (m, v) => (v == null ? '—' : m.key === 'steps' ? Math.round(v).toLocaleString() : (+v).toFixed(m.d));
+const fmtM = (m, v) => (v == null ? '—' : m.key === 'steps' ? F.n(v) : fix(v, m.d));
+// The weekly change rounded the way it is shown, so a change that rounds to 0 reads 0 with no colour.
+const wkR = (m, v) => (v == null ? null : m.key === 'steps' ? Math.round(v) || 0 : +fix(v, m.d));
 
 export default function TwinDetail({ data }) {
   const router = useRouter();
@@ -78,7 +80,7 @@ export default function TwinDetail({ data }) {
     <Card title="All measures" style={{ marginTop: 16 }}>
       <div className="tbl-wrap"><table><thead><tr><th>Measure</th><th>28-day average</th><th>Change per week</th><th>In 30 days</th>{whatIfOn && <th>In 30 days with what-if</th>}</tr></thead>
         <tbody>{summary.map(({ m: mm, avg, wk, f0, f1 }) => <tr key={mm.key} onClick={() => setK(mm.key)} className="clickable"><td>{mm.label}</td><td>{fmtM(mm, avg)} {mm.unit}</td>
-          <td className={wk == null || mm.good === 'none' ? '' : (wk > 0) === (mm.good === 'up') ? 'good' : 'badc'}>{wk == null ? '—' : `${wk > 0 ? '+' : ''}${fmtM(mm, wk)}`}</td><td>{fmtM(mm, f0)}</td>{whatIfOn && <td><b>{fmtM(mm, f1)}</b></td>}</tr>)}</tbody></table></div>
+          <td className={wk == null || mm.good === 'none' || !wkR(mm, wk) ? '' : (wk > 0) === (mm.good === 'up') ? 'good' : 'badc'}>{wk == null ? '—' : `${wkR(mm, wk) > 0 ? '+' : ''}${fmtM(mm, wkR(mm, wk))}`}</td><td>{fmtM(mm, f0)}</td>{whatIfOn && <td><b>{fmtM(mm, f1)}</b></td>}</tr>)}</tbody></table></div>
     </Card>
     <div className="grid g2" style={{ marginTop: 16 }}>
       <Card title="Add or update a day" sub="Saving a date that already has a reading replaces it.">

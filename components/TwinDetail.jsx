@@ -45,6 +45,12 @@ export default function TwinDetail({ data }) {
   }
   const summary = METRICS.map((mm) => { const f0 = forecast(rows, mm.key, 30), f1 = forecast(rows, mm.key, 30, wi), t = trend(rows, mm.key); return { m: mm, avg: b[mm.key].mean, wk: t ? t.slope * 7 : null, f0: f0?.[29]?.v, f1: f1?.[29]?.v }; });
   const whatIfOn = wi.sleep !== 0 || wi.steps !== 0;
+  // What-if sliders start at the twin's own 28-day averages (a typical value when there are no readings yet),
+  // so they read "7.25 h" and "8,400 steps", and the change from today drives the forecast.
+  const sleepNow = Math.round((b.sleep.mean ?? 7) * 4) / 4, stepsNow = Math.round((b.steps.mean ?? 7000) / 100) * 100;
+  const sleepMin = sleepNow - 0.25 * Math.min(8, Math.max(0, Math.floor((sleepNow - 3) / 0.25)));
+  const stepsMin = stepsNow - 500 * Math.min(10, Math.floor(stepsNow / 500));
+  const vsNow = (d, f) => (Math.abs(d) < 1e-9 ? ' (your average)' : ` (${d > 0 ? '+' : '−'}${f(d)} vs average)`);
   return (<>
     <div className="note"><Link href="/">← All twins</Link></div>
     <PageHead title={twin.name} sub={[twin.age && `${twin.age} years`, twin.sex, twin.height_cm && `${twin.height_cm} cm`, twin.goal].filter(Boolean).join(' · ')}>
@@ -67,8 +73,9 @@ export default function TwinDetail({ data }) {
       </Card>
       <div className="stack">
         <Card title="What if…" sub="Illustrative effect sizes, not a prediction for any real person.">
-          <Range label="Sleep per night" value={wi.sleep} min={-2} max={2} step={0.25} onChange={(v) => setWi({ ...wi, sleep: v })} fmt={(v) => `${v > 0 ? '+' : ''}${v} h`} />
-          <Range label="Steps per day" value={wi.steps} min={-5000} max={8000} step={500} onChange={(v) => setWi({ ...wi, steps: v })} fmt={(v) => `${v > 0 ? '+' : ''}${v.toLocaleString()}`} />
+          <Range label="Sleep per night" value={+(sleepNow + wi.sleep).toFixed(2)} min={sleepMin} max={sleepNow + 2} step={0.25} onChange={(v) => setWi({ ...wi, sleep: +(v - sleepNow).toFixed(2) })} fmt={(v) => `${fix(v, 2).replace(/\.?0+$/, '')} h${vsNow(v - sleepNow, (d) => `${fix(Math.abs(d), 2).replace(/\.?0+$/, '')} h`)}`} />
+          <Range label="Steps per day" value={stepsNow + wi.steps} min={stepsMin} max={stepsNow + 8000} step={500} onChange={(v) => setWi({ ...wi, steps: Math.round(v - stepsNow) })} fmt={(v) => `${F.n(v)} steps${vsNow(v - stepsNow, (d) => F.n(Math.abs(d)))}`} />
+          <p className="note" style={{ margin: '6px 0 0' }}>Both start at this twin's 28-day average{b.sleep.mean == null || b.steps.mean == null ? ' (or a typical value where there are no readings yet)' : ''}. Move them to see the effect.</p>
           {whatIfOn && <button className="btn sm ghost" onClick={() => setWi({ sleep: 0, steps: 0 })}>Reset</button>}
         </Card>
         {r && <Card title="Why this readiness score">

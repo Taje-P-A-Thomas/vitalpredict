@@ -5,5 +5,13 @@ export const dynamic = 'force-dynamic';
 export default async function Page() {
   const user = await requireUser(db);
   const twins = await listTwins(user.id);
-  return <Twins twins={twins} readings={await twinReadings(user.id, twins.map((t) => t.id))} />;
+  return (
+    <Twins
+      twins={twins}
+      readings={await twinReadings(
+        user.id,
+        twins.map((t) => t.id),
+      )}
+    />
+  );
 }

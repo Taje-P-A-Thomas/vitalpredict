@@ -1,5 +1,7 @@
 # VitalPredict
 
+![CI](https://github.com/Taje-P-A-Thomas/vitalpredict/actions/workflows/ci.yml/badge.svg)
+
 A wellness digital twin with trends, a 30-day forecast and what-if levers, paired with a Business Model Canvas and unit economics.
 
 **Live demo:** https://taje-vitalpredict.vercel.app  
@@ -50,6 +52,12 @@ Each fictional twin holds daily readings: resting heart rate, HRV, sleep, steps,
 ## Outcome
 
 A concept: every company, person and figure is fictional, and it models wellness, not medical advice. It shows how I'd test a health-tech venture's product and numbers before building it for real.
+
+## Checks
+
+`npm run lint`, `npm run format:check` and `npm test` (unit tests of the calculations) run anywhere.
+`npm run build && npm run test:smoke` starts the app against a Postgres `DATABASE_URL` and opens every page.
+GitHub Actions runs all of these on every push.
 
 ## Run it on your own computer
 

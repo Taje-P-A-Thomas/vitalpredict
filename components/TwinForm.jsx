@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 const COLORS = ['#be123c', '#7c3aed', '#059669', '#2563eb', '#d97706', '#0891b2', '#475569'];
+/** @param {{ initial?: any, onSave: (v: any) => any, onDelete?: () => any }} props */
 export default function TwinForm({ initial = {}, onSave, onDelete }) {
   const [v, setV] = useState({
     name: '',

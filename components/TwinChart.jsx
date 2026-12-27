@@ -3,6 +3,10 @@
 import { ewma } from '@/lib/twin';
 import { fix, F } from '@pillar/core/fmt';
 import { axisTicks } from '@pillar/core/charts';
+/**
+ * @param {{ rows: any[], k: string, metric: any, fc: any, days?: number, color: string, h?: number,
+ *   spark?: boolean, base?: any }} props
+ */
 export default function TwinChart({
   rows,
   k,
@@ -55,7 +59,9 @@ export default function TwinChart({
       g += `<text class="ax" x="${X(t)}" y="${H - 8}" text-anchor="middle">${new Date(t).toISOString().slice(5, 10)}</text>`;
     }
     if (base?.mean != null)
-      g += `<line x1="${P.l}" x2="${X(end)}" y1="${Y(base.mean)}" y2="${Y(base.mean)}" stroke="#94a3b8" stroke-dasharray="3 4"/><text class="ax" x="${P.l + 4}" y="${Y(base.mean) - 4}">28-day avg</text>`;
+      g +=
+        `<line x1="${P.l}" x2="${X(end)}" y1="${Y(base.mean)}" y2="${Y(base.mean)}" stroke="#94a3b8" ` +
+        `stroke-dasharray="3 4"/><text class="ax" x="${P.l + 4}" y="${Y(base.mean) - 4}">28-day avg</text>`;
   }
   if (fut.length) {
     const fx = (f) => X(end + f.i * 864e5);

@@ -4,7 +4,8 @@ import { READ_COLS } from '@/lib/db';
 import { readingFields } from '@/lib/fields';
 export const dynamic = 'force-dynamic';
 const UPSERT = `INSERT INTO vp_readings (user_id, twin_id, day, rhr, hrv, sleep, steps, weight, stress, note) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-  ON CONFLICT (twin_id, day) DO UPDATE SET rhr=EXCLUDED.rhr, hrv=EXCLUDED.hrv, sleep=EXCLUDED.sleep, steps=EXCLUDED.steps, weight=EXCLUDED.weight, stress=EXCLUDED.stress, note=EXCLUDED.note RETURNING ${READ_COLS}`;
+  ON CONFLICT (twin_id, day) DO UPDATE SET rhr=EXCLUDED.rhr, hrv=EXCLUDED.hrv, sleep=EXCLUDED.sleep,
+  steps=EXCLUDED.steps, weight=EXCLUDED.weight, stress=EXCLUDED.stress, note=EXCLUDED.note RETURNING ${READ_COLS}`;
 export const POST = handler(db, async ({ user, params, body }) => {
   const id = int(params.id);
   if (!(await db.one('SELECT id FROM vp_twins WHERE id = $1 AND user_id = $2', [id, user.id])))

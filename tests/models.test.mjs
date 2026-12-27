@@ -7,14 +7,20 @@ import { mean, sd, ewma, trend, forecast, baseline, readiness, band } from '../l
 register('./helpers/next-resolve.mjs', import.meta.url);
 const { readingFields, twinFields } = await import('../lib/fields.js');
 
-const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
+/** @param {number | null | undefined} a @param {number} b @param {number} [eps] */
+const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(Number(a) - b) < eps, `${a} is not ${b}`);
 // 30 days of readings with resting heart rate falling half a beat a day.
+/** @type {import('../lib/types.js').Reading[]} */
 const days = Array.from({ length: 30 }, (_, i) => ({
+  id: i + 1,
   day: new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10),
   rhr: 70 - 0.5 * i,
   hrv: 50,
   sleep: 8,
+  steps: null,
+  weight: null,
   stress: 5,
+  note: '',
 }));
 
 test('basic statistics', () => {
@@ -26,6 +32,7 @@ test('basic statistics', () => {
 
 test('trend fits a straight line through the last four weeks', () => {
   const t = trend(days, 'rhr');
+  assert.ok(t);
   close(t.slope, -0.5);
   close(t.resid, 0);
   assert.equal(t.n, 28);
@@ -34,11 +41,14 @@ test('trend fits a straight line through the last four weeks', () => {
 
 test('forecast damps the trend, applies what-if levers and stays in range', () => {
   const flat = forecast(days, 'hrv', 30);
+  assert.ok(flat);
   assert.equal(flat.length, 30);
   close(flat[29].v, 50); // no trend, no levers: stays at 50
   const sleepMore = forecast(days, 'hrv', 30, { sleep: 1, steps: 0 });
+  assert.ok(sleepMore);
   close(sleepMore[29].v, 50 + 3.5 * (1 - Math.exp(-30 / 7))); // +3.5 ms per extra hour, ramped in
   const falling = forecast(days, 'rhr', 30);
+  assert.ok(falling);
   assert.ok(falling[29].v < falling[0].v);
   assert.ok(falling.every((p) => p.lo <= p.v && p.v <= p.hi && p.v >= 30));
 });
@@ -49,10 +59,11 @@ test("readiness compares today with the twin's own baseline", () => {
   close(b.rhr.mean, 62.25); // the last 28 days run from 69 down to 55.5
   // HRV has no spread so it is left out; everything else sits exactly on its normal.
   const r = readiness({ hrv: 50, rhr: 62.25, sleep: 8, stress: 5 }, b);
+  assert.ok(r);
   assert.equal(r.score, 65);
   assert.equal(r.parts.length, 3);
   // Sleep 1.2 h over 8 (z = 1, weight 0.25) and stress 1 (z = 1.6, weight 0.15): 65 + 15 x 1.225
-  assert.equal(readiness({ sleep: 9.2, stress: 1 }, b).score, 83);
+  assert.equal(readiness({ sleep: 9.2, stress: 1 }, b)?.score, 83);
   assert.deepEqual(band(80), ['ok', 'Ready']);
   assert.deepEqual(band(40), ['bad', 'Take it easy']);
   assert.equal(readiness(null, b), null);

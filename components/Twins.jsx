@@ -8,6 +8,9 @@ import { MK, baseline, readiness, band, flags, forecast } from '@/lib/twin';
 import TwinChart from './TwinChart';
 import TwinForm from './TwinForm';
 
+/**
+ * @param {{ twins: import('@/lib/types').Twin[], readings: Record<number, import('@/lib/types').Reading[]> }} props
+ */
 export default function Twins({ twins, readings }) {
   const router = useRouter();
   const [add, setAdd] = useState(false);
@@ -17,7 +20,10 @@ export default function Twins({ twins, readings }) {
     const r = readiness(rows[rows.length - 1], baseline(rows.slice(0, -1)));
     return { t, rows, b, r, fl: flags(rows), fc: forecast(rows, 'hrv', 30) };
   });
-  const scored = cards.filter((c) => c.r);
+  // Cards with a readiness score.
+  const scored = /** @type {(typeof cards[number] & { r: import('@/lib/types').Readiness })[]} */ (
+    cards.filter((c) => c.r)
+  );
   return (
     <>
       <PageHead

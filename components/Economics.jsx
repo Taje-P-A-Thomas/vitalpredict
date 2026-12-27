@@ -14,16 +14,22 @@ import {
 import { api, F, toCSV, download } from '@pillar/core/fmt';
 import { INPUT_META, project, clean } from '@/lib/econ';
 
+/** @param {number} v */
 const usd = (v) => (Number.isFinite(v) ? F.m(v, 'USD', 0) : '∞');
+/** @param {number} v */
 const mo = (v) => (Number.isFinite(v) ? `${v.toFixed(1)} months` : 'never');
+/** @param {number} v */
 const x = (v) => (Number.isFinite(v) ? `${v.toFixed(1)}×` : '∞');
+/** @typedef {import('@/lib/types').Model} Model */
+/** @typedef {import('@/lib/econ').InputKey} InputKey */
+/** @param {{ models: Model[] }} props */
 export default function Economics({ models: initial }) {
   const [models, setModels] = useState(initial);
   const [id, setId] = useState(initial[0]?.id);
   const cur = models.find((m) => m.id === id);
   const [inp, setInp] = useState(cur ? clean(cur.inputs) : clean({}));
   const [view, setView] = useState('cash');
-  const [save, setSave] = useState(null);
+  const [save, setSave] = useState(/** @type {{ name: string, notes: string } | null} */ (null));
   const [err, setErr] = useState('');
   const state = useAutosave(
     inp,
@@ -39,32 +45,38 @@ export default function Economics({ models: initial }) {
     () => models.map((m) => ({ m, p: project(m.id === id ? inp : m.inputs) })),
     [models, inp, id],
   );
-  const pick = (mid) => {
-    const m = models.find((z) => z.id === mid);
+  const pick = (/** @type {number} */ mid) => {
+    const m = /** @type {Model} */ (models.find((z) => z.id === mid));
     setId(mid);
     setInp(clean(m.inputs));
   };
-  const set = (k) => (v) => setInp((s) => ({ ...s, [k]: v }));
+  const set = (/** @type {InputKey} */ k) => (/** @type {number} */ v) =>
+    setInp((s) => ({ ...s, [k]: v }));
   const labels = P.rows.map((r) => `M${r.m}`);
   const u = P.unit;
+  /** @param {import('react').FormEvent} e */
   async function saveAs(e) {
     e.preventDefault();
     setErr('');
+    // The form is only on screen while save is set.
+    const draft = /** @type {{ name: string, notes: string }} */ (save);
     try {
       const r = await api('/api/models', {
-        body: { name: save.name, inputs: inp, notes: save.notes },
+        body: { name: draft.name, inputs: inp, notes: draft.notes },
       });
       setModels((ms) => [...ms, r.model]);
       setId(r.model.id);
       setSave(null);
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   }
   async function delModel() {
-    if (models.length < 2 || !confirm(`Delete "${cur.name}"?`)) return;
-    await api(`/api/models/${cur.id}`, { method: 'DELETE', body: {} });
-    const rest = models.filter((m) => m.id !== cur.id);
+    // The delete button belongs to the selected model.
+    const model = /** @type {Model} */ (cur);
+    if (models.length < 2 || !confirm(`Delete "${model.name}"?`)) return;
+    await api(`/api/models/${model.id}`, { method: 'DELETE', body: {} });
+    const rest = models.filter((m) => m.id !== model.id);
     setModels(rest);
     pick(rest[0].id);
   }

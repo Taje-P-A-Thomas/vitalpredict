@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { PageHead, useAutosave, SaveState } from '@pillar/core/ui';
 import { api, download } from '@pillar/core/fmt';
 import { CANVAS } from '@/lib/econ';
+/** @type {Record<string, string>} */
 const HINT = {
   partners: 'Who helps you deliver?',
   activities: 'What must you do well?',
@@ -14,8 +15,12 @@ const HINT = {
   costs: 'Biggest costs',
   revenue: 'How money comes in',
 };
+/** @param {{ initial: Record<string, string> }} props */
 export default function Canvas({ initial }) {
-  const [b, setB] = useState(() => Object.fromEntries(CANVAS.map(([k]) => [k, initial[k] || ''])));
+  const [b, setB] = useState(
+    /** @returns {Record<string, string>} */ () =>
+      Object.fromEntries(CANVAS.map(([k]) => [k, initial[k] || ''])),
+  );
   const state = useAutosave(b, (v) => api('/api/canvas', { method: 'PUT', body: { blocks: v } }));
   const md = () =>
     CANVAS.map(
@@ -28,8 +33,8 @@ export default function Canvas({ initial }) {
             .join('\n') || '-'
         }`,
     ).join('\n\n');
-  const box = (k) => {
-    const l = CANVAS.find((c) => c[0] === k)[1];
+  const box = (/** @type {string} */ k) => {
+    const l = /** @type {[string, string]} */ (CANVAS.find((c) => c[0] === k))[1];
     return (
       <div className={'bmc-box ' + k} key={k}>
         <label>{l}</label>

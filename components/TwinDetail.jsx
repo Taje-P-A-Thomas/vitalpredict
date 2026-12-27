@@ -19,15 +19,21 @@ const blankReading = () => ({
   stress: '',
   note: '',
 });
+/** @typedef {import('@/lib/types').Metric} Metric */
+/** @typedef {import('@/lib/types').Reading} Reading */
+/** @typedef {import('@/lib/types').MetricKey} MetricKey */
+/** @param {Metric} m @param {number | null | undefined} v */
 const fmtM = (m, v) => (v == null ? '—' : m.key === 'steps' ? F.n(v) : fix(v, m.d));
 // The weekly change rounded the way it is shown, so a change that rounds to 0 reads 0 with no colour.
+/** @param {Metric} m @param {number | null} v @returns {number | null} */
 const wkR = (m, v) => (v == null ? null : m.key === 'steps' ? Math.round(v) || 0 : +fix(v, m.d));
 
+/** @param {{ data: { twin: import('@/lib/types').Twin, readings: Reading[] } }} props */
 export default function TwinDetail({ data }) {
   const router = useRouter();
   const [twin, setTwin] = useState(data.twin);
   const [rows, setRows] = useState(data.readings);
-  const [k, setK] = useState('hrv');
+  const [k, setK] = useState(/** @type {MetricKey} */ ('hrv'));
   const [days, setDays] = useState(60);
   const [wi, setWi] = useState({ sleep: 0, steps: 0 });
   const [form, setForm] = useState(blankReading());
@@ -44,12 +50,13 @@ export default function TwinDetail({ data }) {
   const fc = useMemo(() => forecast(rows, k, 30, wi), [rows, k, wi]);
   const fc0 = useMemo(() => forecast(rows, k, 30), [rows, k]);
   const [tone, word] = band(r?.score);
-  const merge = (saved) =>
+  const merge = (/** @type {Reading[]} */ saved) =>
     setRows((xs) => {
       const map = new Map(xs.map((x) => [x.day, x]));
       saved.forEach((s) => map.set(s.day, s));
       return [...map.values()].sort((a, b) => a.day.localeCompare(b.day));
     });
+  /** @param {import('react').FormEvent} e */
   async function addReading(e) {
     e.preventDefault();
     setBusy(true);
@@ -59,17 +66,18 @@ export default function TwinDetail({ data }) {
       merge(res.saved);
       setForm({ ...blankReading(), day: form.day });
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     } finally {
       setBusy(false);
     }
   }
+  /** @param {number} id */
   async function del(id) {
     try {
       await api(`/api/readings/${id}`, { method: 'DELETE', body: {} });
       setRows((xs) => xs.filter((x) => x.id !== id));
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   }
   async function doPaste() {
@@ -81,7 +89,7 @@ export default function TwinDetail({ data }) {
     const cols = hasHead
       ? head.split(/[,\t;]/).map((c) => c.trim())
       : ['date', 'rhr', 'hrv', 'sleep', 'steps', 'weight', 'stress'];
-    const pick = (name) => cols.findIndex((c) => c.includes(name));
+    const pick = (/** @type {string} */ name) => cols.findIndex((c) => c.includes(name));
     const idx = {
       day: pick('dat') >= 0 ? pick('dat') : pick('day'),
       rhr: pick('rest') >= 0 ? pick('rest') : pick('rhr'),
@@ -93,6 +101,7 @@ export default function TwinDetail({ data }) {
     };
     const body = (hasHead ? lines.slice(1) : lines).map((l) => {
       const c = l.split(/[,\t;]/).map((x) => x.trim());
+      /** @type {Record<string, string>} */
       const o = {};
       for (const [key, i] of Object.entries(idx)) o[key] = i >= 0 ? (c[i] ?? '') : '';
       return o;
@@ -103,7 +112,7 @@ export default function TwinDetail({ data }) {
       setPaste(false);
       setPasteText('');
     } catch (x) {
-      setPasteErr(x.message);
+      setPasteErr(/** @type {Error} */ (x).message);
     }
   }
   const summary = METRICS.map((mm) => {
@@ -125,6 +134,7 @@ export default function TwinDetail({ data }) {
     stepsNow = Math.round((b.steps.mean ?? 7000) / 100) * 100;
   const sleepMin = sleepNow - 0.25 * Math.min(8, Math.max(0, Math.floor((sleepNow - 3) / 0.25)));
   const stepsMin = stepsNow - 500 * Math.min(10, Math.floor(stepsNow / 500));
+  /** @param {number} d @param {(d: number) => string} f */
   const vsNow = (d, f) =>
     Math.abs(d) < 1e-9 ? ' (your average)' : ` (${d > 0 ? '+' : '−'}${f(d)} vs average)`;
   return (
@@ -296,7 +306,9 @@ export default function TwinDetail({ data }) {
                           : 'badc'
                     }
                   >
-                    {wk == null ? '—' : `${wkR(mm, wk) > 0 ? '+' : ''}${fmtM(mm, wkR(mm, wk))}`}
+                    {wk == null
+                      ? '—'
+                      : `${Number(wkR(mm, wk)) > 0 ? '+' : ''}${fmtM(mm, wkR(mm, wk))}`}
                   </td>
                   <td>{fmtM(mm, f0)}</td>
                   {whatIfOn && (

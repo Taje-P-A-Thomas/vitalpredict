@@ -4,8 +4,9 @@ import { ewma } from '@/lib/twin';
 import { fix, F } from '@pillar/core/fmt';
 import { axisTicks } from '@pillar/core/charts';
 /**
- * @param {{ rows: any[], k: string, metric: any, fc: any, days?: number, color: string, h?: number,
- *   spark?: boolean, base?: any }} props
+ * @param {{ rows: import('@/lib/types').Reading[], k: import('@/lib/types').MetricKey,
+ *   metric: import('@/lib/types').Metric, fc: import('@/lib/types').ForecastPoint[] | null,
+ *   days?: number, color: string, h?: number, spark?: boolean, base?: import('@/lib/types').Stat }} props
  */
 export default function TwinChart({
   rows,
@@ -20,8 +21,11 @@ export default function TwinChart({
 }) {
   const end = rows.length ? Date.parse(rows[rows.length - 1].day) : Date.now();
   const start = end - (days - 1) * 864e5;
-  const hist = rows.filter((r) => Date.parse(r.day) >= start && r[k] != null);
-  const sm = ewma(hist.map((r) => r[k]));
+  // Only readings that have this measure.
+  const hist = /** @type {(import('@/lib/types').Reading & Record<typeof k, number>)[]} */ (
+    rows.filter((r) => Date.parse(r.day) >= start && r[k] != null)
+  );
+  const sm = /** @type {number[]} */ (ewma(hist.map((r) => r[k])));
   const fut = fc || [];
   const all = [...hist.map((r) => r[k]), ...fut.flatMap((f) => [f.lo, f.hi])];
   if (!hist.length)
@@ -39,9 +43,10 @@ export default function TwinChart({
     P = spark ? { l: 2, r: 2, t: 4, b: 4 } : { l: 48, r: 14, t: 12, b: 26 },
     H = spark ? 60 : h;
   const span = (end - start) / 864e5 + (fut.length || 0);
-  const X = (t) => P.l + ((t - start) / 864e5 / Math.max(1, span)) * (W - P.l - P.r);
-  const Y = (v) => P.t + (H - P.t - P.b) * (1 - (v - y0) / (y1 - y0));
-  const fmt = (v) => (metric.key === 'steps' ? F.n(v) : fix(v, metric.d));
+  const X = (/** @type {number} */ t) =>
+    P.l + ((t - start) / 864e5 / Math.max(1, span)) * (W - P.l - P.r);
+  const Y = (/** @type {number} */ v) => P.t + (H - P.t - P.b) * (1 - (v - y0) / (y1 - y0));
+  const fmt = (/** @type {number} */ v) => (metric.key === 'steps' ? F.n(v) : fix(v, metric.d));
   // Axis on even, nice steps (1/2/5 x 10^n) that cover the padded range.
   const ax = spark ? null : axisTicks(y0, y1, fmt, { zero: false });
   if (ax) {
@@ -49,7 +54,7 @@ export default function TwinChart({
     y1 = ax.y1;
   }
   let g = '';
-  if (!spark) {
+  if (ax) {
     for (const v of ax.ticks) {
       g += `<line class="gl" x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
     }
@@ -64,7 +69,7 @@ export default function TwinChart({
         `stroke-dasharray="3 4"/><text class="ax" x="${P.l + 4}" y="${Y(base.mean) - 4}">28-day avg</text>`;
   }
   if (fut.length) {
-    const fx = (f) => X(end + f.i * 864e5);
+    const fx = (/** @type {import('@/lib/types').ForecastPoint} */ f) => X(end + f.i * 864e5);
     g += `<path d="M${X(end)},${Y(sm[sm.length - 1])}${fut.map((f) => `L${fx(f)},${Y(f.hi)}`).join('')}${fut
       .slice()
       .reverse()

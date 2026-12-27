@@ -7,6 +7,7 @@ export const GET = handler(db, async ({ user }) => ({
     (await db.one('SELECT blocks FROM vp_canvas WHERE user_id = $1', [user.id]))?.blocks || {},
 }));
 export const PUT = handler(db, async ({ user, body }) => {
+  /** @type {Record<string, string>} */
   const blocks = {};
   for (const [k] of CANVAS) blocks[k] = str(body?.blocks?.[k], 3000);
   const r = await db.one(

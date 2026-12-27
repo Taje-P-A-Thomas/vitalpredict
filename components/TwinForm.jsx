@@ -1,21 +1,37 @@
 'use client';
 import { useState } from 'react';
 const COLORS = ['#be123c', '#7c3aed', '#059669', '#2563eb', '#d97706', '#0891b2', '#475569'];
-/** @param {{ initial?: any, onSave: (v: any) => any, onDelete?: () => any }} props */
+/**
+ * The twin's fields as typed in the form (numbers stay as text until the server checks them).
+ * @typedef {{ name: string, age: string | number | null, sex: string, height_cm: string | number | null,
+ *   goal: string, notes: string, color: string }} TwinDraft
+ */
+/**
+ * @param {{ initial?: Partial<import('@/lib/types').Twin>, onSave: (v: TwinDraft) => Promise<void>,
+ *   onDelete?: () => Promise<void> }} props
+ */
 export default function TwinForm({ initial = {}, onSave, onDelete }) {
-  const [v, setV] = useState({
-    name: '',
-    age: '',
-    sex: '',
-    height_cm: '',
-    goal: '',
-    notes: '',
-    color: '#be123c',
-    ...initial,
-  });
+  const [v, setV] = useState(
+    /** @type {TwinDraft} */ ({
+      name: '',
+      age: '',
+      sex: '',
+      height_cm: '',
+      goal: '',
+      notes: '',
+      color: '#be123c',
+      ...initial,
+    }),
+  );
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+  const set =
+    (/** @type {keyof TwinDraft} */ k) =>
+    (
+      /** @type {import('react').ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>} */ e,
+    ) =>
+      setV({ ...v, [k]: e.target.value });
+  /** @param {import('react').FormEvent} e */
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -23,7 +39,7 @@ export default function TwinForm({ initial = {}, onSave, onDelete }) {
     try {
       await onSave(v);
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
       setBusy(false);
     }
   }

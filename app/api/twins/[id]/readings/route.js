@@ -10,6 +10,7 @@ export const POST = handler(db, async ({ user, params, body }) => {
   const id = int(params.id);
   if (!(await db.one('SELECT id FROM vp_twins WHERE id = $1 AND user_id = $2', [id, user.id])))
     throw fail(404, 'Twin not found.');
+  /** @type {Record<string, unknown>[]} */
   const list = Array.isArray(body.rows) ? body.rows : [body];
   if (!list.length) throw fail(400, 'Nothing to save.');
   if (list.length > 2000) throw fail(400, 'Paste up to 2,000 rows at a time.');

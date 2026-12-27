@@ -7,11 +7,13 @@ import { api, F } from '@pillar/core/fmt';
 import { MK, baseline, readiness, band, flags, forecast } from '@/lib/twin';
 import TwinChart from './TwinChart';
 import TwinForm from './TwinForm';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /**
  * @param {{ twins: import('@/lib/types').Twin[], readings: Record<number, import('@/lib/types').Reading[]> }} props
  */
 export default function Twins({ twins, readings }) {
+  const df = useDateFormat();
   const router = useRouter();
   const [add, setAdd] = useState(false);
   const cards = twins.map((t) => {
@@ -102,7 +104,7 @@ export default function Twins({ twins, readings }) {
                     </span>
                   </div>
                   <div className="note">
-                    {rows.length} readings{t.last_day ? `, last ${F.d(t.last_day)}` : ''}
+                    {rows.length} readings{t.last_day ? `, last ${F.d(t.last_day, df)}` : ''}
                     {h30 != null && b.hrv.mean
                       ? ` · HRV heading ${h30 > b.hrv.mean ? 'up' : 'down'} to about ${Math.round(h30)} ms in 30 days`
                       : ''}

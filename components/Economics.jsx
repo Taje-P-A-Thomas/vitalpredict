@@ -86,7 +86,7 @@ export default function Economics({ models: initial }) {
         kind="line"
         labels={labels}
         series={[
-          { name: 'Cash balance', color: '#be123c', data: P.rows.map((r) => r.cash), area: true },
+          { name: 'Cash balance', color: '#be185d', data: P.rows.map((r) => r.cash), area: true },
         ]}
         refLines={[{ v: 0, label: 'Out of cash', color: '#dc2626' }]}
         yFmt={(v) => F.k(v, 'USD')}
@@ -96,7 +96,7 @@ export default function Economics({ models: initial }) {
         kind="bar"
         labels={labels}
         stacks={[
-          { name: 'Consumer', color: '#be123c', data: P.rows.map((r) => r.revB2C) },
+          { name: 'Consumer', color: '#be185d', data: P.rows.map((r) => r.revB2C) },
           { name: 'Licences', color: '#7c3aed', data: P.rows.map((r) => r.revB2B) },
         ]}
         yFmt={(v) => F.k(v, 'USD')}
@@ -106,7 +106,7 @@ export default function Economics({ models: initial }) {
         kind="line"
         labels={labels}
         series={[
-          { name: 'Paying subscribers', color: '#be123c', data: P.rows.map((r) => r.subs) },
+          { name: 'Paying subscribers', color: '#be185d', data: P.rows.map((r) => r.subs) },
           {
             name: 'Users via licences',
             color: '#7c3aed',

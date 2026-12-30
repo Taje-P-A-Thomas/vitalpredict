@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-const COLORS = ['#be123c', '#7c3aed', '#059669', '#2563eb', '#d97706', '#0891b2', '#475569'];
+const COLORS = ['#be185d', '#7c3aed', '#059669', '#2563eb', '#d97706', '#0891b2', '#475569'];
 /**
  * The twin's fields as typed in the form (numbers stay as text until the server checks them).
  * @typedef {{ name: string, age: string | number | null, sex: string, height_cm: string | number | null,
@@ -19,7 +19,7 @@ export default function TwinForm({ initial = {}, onSave, onDelete }) {
       height_cm: '',
       goal: '',
       notes: '',
-      color: '#be123c',
+      color: '#be185d',
       ...initial,
     }),
   );

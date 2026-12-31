@@ -8,7 +8,16 @@ A wellness digital twin with trends, a 30-day forecast and what-if levers, paire
 **Portfolio pillar:** Ventures & Strategy  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
-![Screenshot](docs/screenshot.jpg)
+## Screenshots
+
+![Twins: fictional people with readiness scores and HRV trends](docs/screenshots/twins.jpg)
+_Twins: fictional people with readiness scores and HRV trends._
+
+![One twin: 28-day averages, trend with a 30-day forecast band and what-if sliders](docs/screenshots/twin-forecast.jpg)
+_One twin: 28-day averages, trend with a 30-day forecast band and what-if sliders._
+
+![Owner view (read-only in the demo): accounts, data health and records by table](docs/screenshots/owner-view.jpg)
+_Owner view (read-only in the demo): accounts, data health and records by table._
 
 ## The problem
 

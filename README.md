@@ -4,6 +4,8 @@
 
 A wellness digital twin with trends, a 30-day forecast and what-if levers, paired with a Business Model Canvas and unit economics.
 
+Designed and Developed by Tajé Pierre André Thomas.
+
 **Live demo:** https://taje-vitalpredict.vercel.app  
 **Portfolio pillar:** Ventures & Strategy  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
